@@ -23,6 +23,7 @@ The generated files and command-line workflow are the primary deliverable. A UI 
 | File | Purpose |
 |------|---------|
 | [references/context-grounding.md](references/context-grounding.md) | Derive cases and checks from agent context; separate source authority, retrieved content, and evaluation-only expectations |
+| [references/traces-to-cases.md](references/traces-to-cases.md) | **Cases from production traces** — Langfuse/OTel conversations to draft cases with replay fixtures, evidence levels, recorded denials, and redaction |
 | [references/rubric-design.md](references/rubric-design.md) | Dimension catalog, scale guidance, leniency thresholds, anti-patterns |
 | [references/judge-prompts.md](references/judge-prompts.md) | Judge prompt template and calibration techniques |
 | [references/jev.md](references/jev.md) | **Optional Jev judge** — typed rubric scores, numeric confidence, direct API, and saved-output comparisons |
@@ -71,6 +72,8 @@ Read the agent's codebase and answer:
 7. What does "good" look like? Ask the user if unclear.
 
 Read relevant policies, knowledge sources, tool schemas, memory boundaries, and existing failures/tests alongside the code. Record their paths or versions and which source takes precedence when they conflict. Use [references/context-grounding.md](references/context-grounding.md) to create `evals/context.md` and trace expected outcomes to those sources. Missing domain facts become explicit assumptions or clarification cases; do not invent them to complete the suite.
+
+If the agent already records traces (Langfuse or OTel GenAI spans), ask whether to draft cases from them with `scripts/traces_to_cases.py`; see [references/traces-to-cases.md](references/traces-to-cases.md). Recorded traces supply real requests, recorded tool results for replay, and recorded denials. They record behavior; they are not the contract. Treat each generated case as a draft: review its expected output against authoritative sources, accept or drop each `review: pending` check, and author the listed gaps (never-refused tools, forbidden actions) from the contract.
 
 For Codex subjects, read [references/codex.md](references/codex.md). Identify the fixture commit, task prompt, independent check commands, and configuration being compared (model, instructions, skills, or tools). Each case/trial needs a fresh checkout. For response-only tasks, a repository diff need not be a scoring input.
 
