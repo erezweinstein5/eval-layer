@@ -184,6 +184,28 @@ The Codex workflow runs each case/trial in a fresh checkout, captures execution 
 
 See [references/codex.md](references/codex.md) for the adapter and case format. Codex CLI is a separate integration from OpenAI Agents SDK. A CLI login is needed to run Codex; judge credentials depend on the provider you choose. `--no-judge` skips judge calls, not Codex inference.
 
+## Cases from production traces
+
+If your agent already records traces in Langfuse (or exports OTel GenAI spans),
+draft cases from real conversations instead of starting from a blank page:
+
+```bash
+python scripts/traces_to_cases.py --langfuse --since 2026-12-01T00:00:00Z \
+  --max-cases 20 --output evals/test_cases/from_traces.yaml
+```
+
+Each recorded conversation becomes a case: the real user turns, the recorded
+reply as a baseline, recorded tool results as replay fixtures, and proposed
+checks labeled by evidence (`recorded` or `entailed`). Conversations where a tool
+refused, failed or found nothing are marked `negative-path`. The Markdown summary
+lists tools that were never called or never refused, which are cases to author from
+the contract. Emails, phone numbers and secrets are redacted by default.
+
+A trace shows what the agent did, not what it should have done, so every case starts
+as `review: pending`. It reads saved exports offline (`--input export.json`), is
+stdlib-only, and never writes to Langfuse. See
+[references/traces-to-cases.md](references/traces-to-cases.md).
+
 ## Optional Jev judge
 
 Select Jev to score any supported agent, including Codex. The integration uses
@@ -232,6 +254,7 @@ eval-layer/
 ├── scripts/jev_judge.py                            # direct Jev API adapter
 ├── scripts/judge_results.py                        # shared judge validation and aggregation
 ├── scripts/rejudge.py                              # saved-output replay and comparison
+├── scripts/traces_to_cases.py                      # Langfuse/OTel traces → draft cases + replay fixtures
 ├── scripts/codex_adapter.py                        # stdlib Codex event adapter
 ├── tests/test_codex_adapter.py                     # offline adapter and fixture checks
 ├── demo/README.md                                  # live support-agent workbench setup and workflow
@@ -244,6 +267,7 @@ eval-layer/
 │   ├── framework-adapters.md                       # copy-paste recipes per framework (w/ the metadata contract)
 │   ├── structured-output-troubleshooting.md        # the three Bedrock Opus errors and the two-stage fix
 │   ├── cross-subject-benchmarking.md               # multi-subject flow (models / frameworks / prompts)
+│   ├── traces-to-cases.md                          # draft cases from Langfuse/OTel traces, evidence levels, redaction
 │   └── html-report-template.html                   # self-contained Chart.js dashboard template
 └── README.md
 ```
