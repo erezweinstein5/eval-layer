@@ -186,6 +186,10 @@ See [references/codex.md](references/codex.md) for the adapter and case format. 
 
 ## Cases from production traces
 
+<p align="center">
+  <img src="assets/traces-to-cases.gif" alt="Animated pixel-art trace scroll feeding a brass funnel that prints checked test-case cards, with a TRACES to CASES badge" width="256" />
+</p>
+
 If your agent already records traces in Langfuse (or exports OTel GenAI spans),
 draft cases from real conversations instead of starting from a blank page:
 
